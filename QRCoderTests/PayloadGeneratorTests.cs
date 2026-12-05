@@ -289,6 +289,82 @@ namespace QRCoderTests
         }
 
         [Fact]
+        [Category("PayloadGenerator/NanoAddress")]
+        public void nano_address_generator_can_generate_address()
+        {
+            var address = "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3";
+            var amount = "1000000000000000000000000000000";
+            var label = "Some Label to Encode";
+            var message = "Some Message to Encode";
+
+            var generator = new PayloadGenerator.NanoAddress(address, amount, label, message);
+
+            generator
+                .ToString()
+                .ShouldBe("nano:nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3?amount=1000000000000000000000000000000&label=Some%20Label%20to%20Encode&message=Some%20Message%20to%20Encode");
+        }
+
+        [Fact]
+        [Category("PayloadGenerator/NanoAddress")]
+        public void nano_address_generator_can_generate_address_only()
+        {
+            var address = "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3";
+
+            var generator = new PayloadGenerator.NanoAddress(address);
+
+            generator
+                .ToString()
+                .ShouldBe("nano:nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3");
+        }
+
+        [Fact]
+        [Category("PayloadGenerator/NanoAddress")]
+        public void nano_address_generator_keeps_exact_raw_amount()
+        {
+            var address = "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3";
+            var amount = "1234567890123456789012345678901";
+
+            var generator = new PayloadGenerator.NanoAddress(address, amount);
+
+            generator
+                .ToString()
+                .ShouldBe("nano:nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3?amount=1234567890123456789012345678901");
+        }
+
+        [Fact]
+        [Category("PayloadGenerator/NanoAddress")]
+        public void nano_address_generator_should_skip_missing_amount_and_label()
+        {
+            var address = "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3";
+            var message = "Some Message to Encode";
+
+            var generator = new PayloadGenerator.NanoAddress(address, message: message);
+
+            generator
+                .ToString()
+                .ShouldBe("nano:nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3?message=Some%20Message%20to%20Encode");
+        }
+
+        [Fact]
+        [Category("PayloadGenerator/NanoAddress")]
+        public void nano_address_generator_should_throw_on_missing_address()
+        {
+            Should.Throw<ArgumentException>(() => new PayloadGenerator.NanoAddress(null));
+            Should.Throw<ArgumentException>(() => new PayloadGenerator.NanoAddress(string.Empty));
+        }
+
+        [Fact]
+        [Category("PayloadGenerator/NanoAddress")]
+        public void nano_address_generator_should_throw_on_non_raw_amount()
+        {
+            var address = "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3";
+
+            Should.Throw<ArgumentException>(() => new PayloadGenerator.NanoAddress(address, "1.5"));
+            Should.Throw<ArgumentException>(() => new PayloadGenerator.NanoAddress(address, "-1"));
+            Should.Throw<ArgumentException>(() => new PayloadGenerator.NanoAddress(address, "1e30"));
+        }
+
+        [Fact]
         [Category("PayloadGenerator/WiFi")]
         public void wifi_should_build_wep()
         {

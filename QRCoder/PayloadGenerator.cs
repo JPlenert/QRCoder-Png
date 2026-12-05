@@ -689,6 +689,63 @@ namespace QRCoder
                 : base(BitcoinLikeCryptoCurrencyType.Litecoin, address, amount, label, message) { }
         }
 
+        public class NanoAddress : Payload
+        {
+            private readonly string address, amount, label, message;
+
+            /// <summary>
+            /// Generates a Nano (XNO) payment payload (nano:address?amount=raw). QR Codes with this payload can open a Nano wallet.
+            /// </summary>
+            /// <param name="address">Nano address of the payment receiver (nano_...)</param>
+            /// <param name="amount">Amount to transfer in raw, as an integer string of digits (1 XNO = 10^30 raw, which exceeds the built-in numeric types)</param>
+            /// <param name="label">Reference label</param>
+            /// <param name="message">Reference text aka message</param>
+            public NanoAddress(string address, string amount = null, string label = null, string message = null)
+            {
+                if (string.IsNullOrEmpty(address))
+                    throw new ArgumentException("The address is mandatory and has to be set.", nameof(address));
+                this.address = address;
+
+                if (!string.IsNullOrEmpty(amount))
+                {
+                    if (!amount.All(c => c >= '0' && c <= '9'))
+                        throw new ArgumentException("The amount must be given in raw as an integer string of digits.", nameof(amount));
+                    this.amount = amount;
+                }
+
+                if (!string.IsNullOrEmpty(label))
+                {
+                    this.label = Uri.EscapeDataString(label);
+                }
+
+                if (!string.IsNullOrEmpty(message))
+                {
+                    this.message = Uri.EscapeDataString(message);
+                }
+            }
+
+            public override string ToString()
+            {
+                string query = null;
+
+                var queryValues = new KeyValuePair<string, string>[]{
+                  new KeyValuePair<string, string>(nameof(amount), amount),
+                  new KeyValuePair<string, string>(nameof(label), label),
+                  new KeyValuePair<string, string>(nameof(message), message)
+                };
+
+                if (queryValues.Any(keyPair => !string.IsNullOrEmpty(keyPair.Value)))
+                {
+                    query = "?" + string.Join("&", queryValues
+                        .Where(keyPair => !string.IsNullOrEmpty(keyPair.Value))
+                        .Select(keyPair => $"{keyPair.Key}={keyPair.Value}")
+                        .ToArray());
+                }
+
+                return $"nano:{address}{query}";
+            }
+        }
+
         public class SwissQrCode : Payload
         {
             //Keep in mind, that the ECC level has to be set to "M" when generating a SwissQrCode!
